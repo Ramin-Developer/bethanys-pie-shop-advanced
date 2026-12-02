@@ -71,11 +71,10 @@ public class CategoryControllerTestsHappyPath(CustomWebApplicationFactory factor
 
         var expected = await dbContext
             .Categories
-            .FindAsync([id], TestContext.Current.CancellationToken);
+            .FindAsync([id], TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException($"Expected seeded category {id} was not found.");
 
-        return expected is null
-            ? null
-            : _mapper.Map<CategoryDto>(expected);
+        return _mapper.Map<CategoryDto>(expected);
     }
 
     private async Task<T?> GetActualAsync<T>(string endpoint)

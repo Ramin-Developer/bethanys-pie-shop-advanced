@@ -1,17 +1,9 @@
-using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore.Query;
-
 namespace BethanysPieShop.UnitTests;
 
-internal sealed class TestAsyncEnumerable<T> : EnumerableQuery<T>, IAsyncEnumerable<T>, IQueryable<T>
+internal sealed class TestAsyncEnumerable<T>(IEnumerable<T> values)
+    : EnumerableQuery<T>(values), IAsyncEnumerable<T>, IQueryable<T>
 {
-    private readonly IEnumerable<T> _values;
-
-    public TestAsyncEnumerable(IEnumerable<T> values)
-        : base(values)
-    {
-        _values = values;
-    }
+    private readonly IEnumerable<T> _values = values;
 
     IQueryProvider IQueryable.Provider => new TestAsyncQueryProvider<T>(_values);
 

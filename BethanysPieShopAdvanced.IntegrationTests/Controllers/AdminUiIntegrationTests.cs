@@ -1,8 +1,6 @@
-using System.Text.RegularExpressions;
-
 namespace BethanysPieShop.IntegrationTests.Controllers;
 
-public class AdminUiIntegrationTests(AdminWebApplicationFactory factory) : IClassFixture<AdminWebApplicationFactory>
+public partial class AdminUiIntegrationTests(AdminWebApplicationFactory factory) : IClassFixture<AdminWebApplicationFactory>
 {
     [Fact]
     public async Task PieIndex_RendersSeededPiesAsync()
@@ -175,13 +173,19 @@ public class AdminUiIntegrationTests(AdminWebApplicationFactory factory) : IClas
 
     private static string GetAntiforgeryToken(string html)
     {
-        var input = Regex.Match(html, "<input[^>]*name=\"__RequestVerificationToken\"[^>]*>");
+        var input = AntiforgeryInputRegex().Match(html);
         input.Success.Should().BeTrue("the rendered form should include an anti-forgery token");
 
-        var value = Regex.Match(input.Value, "value=\"([^\"]+)\"");
+        var value = AntiforgeryValueRegex().Match(input.Value);
         value.Success.Should().BeTrue("the anti-forgery input should contain a token value");
         return value.Groups[1].Value;
     }
+
+    [GeneratedRegex("<input[^>]*name=\"__RequestVerificationToken\"[^>]*>")]
+    private static partial Regex AntiforgeryInputRegex();
+
+    [GeneratedRegex("value=\"([^\"]+)\"")]
+    private static partial Regex AntiforgeryValueRegex();
 
     private readonly AdminWebApplicationFactory _factory = factory;
     private readonly HttpClient _client = factory.CreateClient(new WebApplicationFactoryClientOptions

@@ -11,7 +11,7 @@ what has been implemented and what remains.
 - Admin MVC integration tests exercise rendered UI routes and anti-forgery-protected pie/category form submissions against an isolated in-memory database.
 - The unit suite covers async-queryable service operations and repository sorting, paging, search, update, and delete behavior.
 - SQL-backed Aspire verification has been performed manually; it is not part of the automated integration suite.
-- Test-project builds treat xUnit1051 and CA1816 as errors; the existing CS8603 warning in `CategoryControllerTestsHappyPath.GetExpectedCategoryAsync` remains outside this targeted guard.
+- Test-project builds treat xUnit1051 and CA1816 as errors; category tests explicitly report missing expected seed data.
 - CI enforces separate suite-wide coverage floors to guard the agreed baseline.
 
 ## Implemented
