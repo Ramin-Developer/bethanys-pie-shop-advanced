@@ -283,3 +283,8 @@ tab_width = 4
 [*.fs]
 indent_size = 4
 tab_width = 4
+
+# Test analyzer regression guards
+[BethanysPieShopAdvanced.{UnitTests,IntegrationTests}/**.cs]
+dotnet_diagnostic.xUnit1051.severity = error
+dotnet_diagnostic.CA1816.severity = error
