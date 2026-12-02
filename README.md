@@ -65,7 +65,53 @@ Set `BethanysPieShop.AppHost` as the startup project and run it. The Aspire dash
 dotnet run --project BethanysPieShop.AppHost
 ```
 
-The dashboard lists the Admin and Web API resources with their endpoints, logs, and traces.
+The dashboard lists the Admin and Web API resources with their endpoints, logs, and traces. The AppHost passes its `ConnectionStrings:DefaultConnection` to both applications. See [real SQL Server verification](#real-sql-server-verification) for an isolated setup and checks for both launch profiles.
+
+### Real SQL Server verification
+
+Use a new, dedicated database on a local SQL Server; do not point this smoke test at shared or production data. The following Windows example uses Windows authentication and `sqlcmd`. The account needs permission to create the database and apply migrations. The create command intentionally fails if the database already exists: choose a different name and replace it throughout the commands rather than reusing or deleting an unknown database. For other servers, configure an appropriate connection string locally without committing credentials.
+
+```powershell
+sqlcmd -S localhost -E -b -Q "CREATE DATABASE [BethanysPieShopVerification]"
+if ($LASTEXITCODE -ne 0) { throw 'Database creation failed; choose a new database name or fix the SQL Server error.' }
+$env:ConnectionStrings__DefaultConnection = 'Server=localhost;Database=BethanysPieShopVerification;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True'
+dotnet run --project BethanysPieShop.AppHost --launch-profile http
+```
+
+Admin applies the existing migrations and seeds an empty database during startup. Check Admin's logs for initialization errors: initialization failures are logged and do not necessarily stop the app, and `/health` alone does not establish database connectivity. Confirm the migration history and seeded data in a separate terminal:
+
+```powershell
+sqlcmd -S localhost -E -d BethanysPieShopVerification -b -Q "SELECT MigrationId FROM dbo.__EFMigrationsHistory; SELECT COUNT(*) AS Pies FROM dbo.Pies; SELECT COUNT(*) AS Categories FROM dbo.Categories;"
+```
+
+A newly seeded database contains 16 pies and 3 categories. From the dashboard, open the Web API `/api/Pie` and Admin `/Pie/Index/` endpoints and confirm they display the seeded pies. The assigned ports and protocols can differ per resource; use the dashboard's actual endpoints. Trust the local development certificate if necessary (`dotnet dev-certs https --trust`).
+
+To verify that **both** applications use this database rather than another similarly seeded database, insert a uniquely named temporary category and request its uncached detail endpoints. Set the two base URLs below to the endpoints shown in the dashboard and run the script in a separate PowerShell terminal. The script removes only its own record; if interrupted before cleanup, remove the printed marker record manually. Category list responses are cached, so use the detail endpoints rather than the list to check the marker.
+
+```powershell
+$adminBase = 'https://localhost:<admin-port>'
+$apiBase = '<web-api-base-url>'
+$marker = 'AspireVerification' + [guid]::NewGuid().ToString('N')
+Write-Output "Temporary verification marker: $marker"
+$id = 0
+try {
+    $output = & sqlcmd -S localhost -E -d BethanysPieShopVerification -b -h -1 -W -Q "SET NOCOUNT ON; INSERT dbo.Categories(Name, Description, DateAdded) OUTPUT INSERTED.Id VALUES ('$marker', 'Temporary Aspire verification', GETUTCDATE());"
+    if ($LASTEXITCODE -ne 0 -or -not [int]::TryParse(([string]$output).Trim(), [ref]$id)) { throw 'Could not insert the verification marker.' }
+    $api = (& curl.exe --fail --silent --show-error --max-time 5 "$apiBase/api/Category/$id") -join ''
+    if ($LASTEXITCODE -ne 0 -or -not $api.Contains($marker)) { throw 'Web API did not return the marker.' }
+    $admin = (& curl.exe --fail --silent --show-error --max-time 5 "$adminBase/Category/Details/$id") -join ''
+    if ($LASTEXITCODE -ne 0 -or -not $admin.Contains($marker)) { throw 'Admin did not return the marker.' }
+    Write-Output 'Both applications returned the verification marker.'
+}
+finally {
+    if ($id -gt 0) {
+        & sqlcmd -S localhost -E -d BethanysPieShopVerification -b -Q "DELETE dbo.Categories WHERE Id=$id AND Name='$marker';"
+        if ($LASTEXITCODE -ne 0) { Write-Error "Remove the verification category with ID $id and name $marker manually." }
+    }
+}
+```
+
+Stop the AppHost, repeat with `--launch-profile https`, and use the new dashboard endpoints to repeat the checks. The HTTP profile permits unsecured local Aspire transport; use it only in a trusted development environment. The database is not automatically removed: delete it only when you have confirmed it is the dedicated database you created for this verification.
 
 ### Run a single project
 
