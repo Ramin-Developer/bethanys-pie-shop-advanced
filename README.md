@@ -37,6 +37,14 @@ Flow: **UI / API → BusinessLogic (services) → DataAccess (repositories) → 
 
 The Web API uses Swashbuckle for Swagger generation, not `Microsoft.AspNetCore.OpenApi`. The latter's .NET 10 dependency constrains `Microsoft.OpenApi` to 2.x and conflicts with Swashbuckle 11's 3.x dependency; don't add both without re-evaluating compatibility.
 
+### Dependency update review
+
+The 2026-12-02 NuGet review found no known direct or transitive vulnerabilities from the configured NuGet source. `Microsoft.IdentityModel.JsonWebTokens` and `System.IdentityModel.Tokens.Jwt` are kept aligned at 8.25.0, a compatible .NET 10 update. This is a point-in-time scan, not a guarantee against future advisories.
+
+The remaining direct updates reported were `Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore`, `Microsoft.AspNetCore.Mvc.Testing`, and the `Microsoft.EntityFrameworkCore` family (`Design`, `InMemory`, `SqlServer`, and `Tools` included): their latest 11.0.0 releases are deferred because the solution targets .NET 10; the compatible-version checks selected 10.0.15 for the core, diagnostics, and testing packages. Reassess the family together when considering a framework upgrade.
+
+Other newer versions are transitive rather than direct updates: SQL client and Azure/Identity dependencies, Aspire's gRPC/OpenTelemetry/Kubernetes dependencies, test-platform dependencies, Roslyn/build dependencies, and `Microsoft.OpenApi`. No current advisory calls for overriding them individually; forcing a direct version could change parent package compatibility. Reassess them with their parent packages or when a relevant advisory arises. Entries in `Directory.Packages.props` without a project reference are central version declarations, not installed direct packages. Swashbuckle compatibility was addressed separately in [#47](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/47).
+
 ## Getting Started
 
 ### Prerequisites
