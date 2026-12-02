@@ -28,3 +28,16 @@ jobs:
 
       - name: Test
         run: dotnet test --solution BethanysPieShopAdvanced.App.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Test coverage reporting
+        run: python3 -m unittest discover -s scripts -p 'test_coverage.py'
+
+      - name: Collect coverage and publish summary
+        run: python3 scripts/coverage.py --configuration Release --output "$RUNNER_TEMP/pie-shop-coverage"
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-reports
+          path: ${{ runner.temp }}/pie-shop-coverage
+          if-no-files-found: error
