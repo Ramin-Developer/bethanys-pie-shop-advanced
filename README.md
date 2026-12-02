@@ -31,8 +31,11 @@ Flow: **UI / API → BusinessLogic (services) → DataAccess (repositories) → 
 - **Entity Framework Core 10** (SQL Server)
 - **Mapster** for entity ↔ DTO mapping
 - **Aspire 17** for local orchestration and the developer dashboard
+- **Swashbuckle 11** for the development-only Swagger UI (`/swagger`) and document (`/swagger/v1/swagger.json`)
 - **xUnit**, **NSubstitute**, and **AwesomeAssertions** for testing
 - **Central Package Management** (`Directory.Packages.props`)
+
+The Web API uses Swashbuckle for Swagger generation, not `Microsoft.AspNetCore.OpenApi`. The latter's .NET 10 dependency constrains `Microsoft.OpenApi` to 2.x and conflicts with Swashbuckle 11's 3.x dependency; don't add both without re-evaluating compatibility.
 
 ## Getting Started
 

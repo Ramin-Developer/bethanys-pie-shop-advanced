@@ -6,7 +6,7 @@ what has been implemented and what remains.
 ## Status
 
 - The solution targets .NET 10 and uses xUnit v3 with Microsoft.Testing.Platform.
-- The full solution now has **59 unit tests and 25 integration tests** (84 tests total).
+- The full solution now has **59 unit tests and 29 integration tests** (88 tests total).
 - CI collects coverage separately for unit and integration assemblies, publishes a per-project summary, and uploads Cobertura reports.
 - The unit suite covers async-queryable service operations and repository sorting, paging, search, update, and delete behavior.
 - SQL-backed Aspire verification has been performed manually; it is not part of the automated integration suite.
@@ -17,6 +17,7 @@ what has been implemented and what remains.
 
 - [x] **Integration tests** (`BethanysPieShopAdvanced.IntegrationTests`) — end-to-end
   controller/API coverage against an in-memory database (`CustomWebApplicationFactory`).
+- [x] **Swagger endpoints** — development JSON and UI are available, catalog operations appear in the document, and neither endpoint is exposed in production.
 - [x] **xUnit1051 compliance** — all async test calls pass
   `TestContext.Current.CancellationToken`.
 - [x] **CA1816 compliance** — all `Dispose()`/`DisposeAsync()` methods call
