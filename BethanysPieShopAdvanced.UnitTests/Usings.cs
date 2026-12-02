@@ -6,5 +6,6 @@ global using BethanysPieShop.Common.DTOs;
 global using BethanysPieShop.Common.Entities;
 global using BethanysPieShop.Common.EnumTypes;
 global using BethanysPieShop.Common.Interfaces;
+global using BethanysPieShop.Common.Pagination;
 global using NSubstitute;
 global using Xunit;
