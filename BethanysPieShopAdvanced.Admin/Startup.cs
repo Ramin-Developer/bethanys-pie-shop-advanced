@@ -1,10 +1,10 @@
-﻿namespace BethanysPieShop.Admin;
+namespace BethanysPieShop.Admin;
 
 public static class Startup
 {
     public static void ConfigureServices(this WebApplicationBuilder builder)
     {
-        builder.AddServices();
+        builder.AddServices(typeof(PieMapping).Assembly);
 
         // Add the filter to the MVC service configuration.
         _ = builder.Services.AddControllersWithViews(options =>
@@ -16,12 +16,6 @@ public static class Startup
         _ = builder.Services.AddScoped<IPieModelErrorService, PieModelErrorService>();
         _ = builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-        // Adding mappings
-        _ = builder.Services.AddAutoMapper(cfg =>
-        {
-            cfg.AddProfile<CategoryProfileMapping>();
-            cfg.AddProfile<PieMapping>();
-        });
     }
 
     public static void Configure(this WebApplication app)

@@ -1,4 +1,4 @@
-﻿namespace BethanysPieShop.IntegrationTests.Controllers;
+namespace BethanysPieShop.IntegrationTests.Controllers;
 
 [Collection("Database Collection")]
 public class PieControllerTestsHappyPath(CustomWebApplicationFactory factory) :
@@ -53,7 +53,7 @@ public class PieControllerTestsHappyPath(CustomWebApplicationFactory factory) :
         var dbContext = scopedDb.DbContext;
 
         var expected = await dbContext.FindAsync<Pie>([pieId], TestContext.Current.CancellationToken);
-        var expectedPie = _mapper.Map<PieDto>(expected);
+        var expectedPie = expected is null ? null : _mapper.Map<PieDto>(expected);
 
         // Act
         var httpResponseMsg = await _client.GetAsync(endpoint, TestContext.Current.CancellationToken);

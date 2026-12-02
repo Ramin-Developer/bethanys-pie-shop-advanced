@@ -1,41 +1,19 @@
-﻿namespace BethanysPieShop.Admin.ProfileMappings;
+namespace BethanysPieShop.Admin.ProfileMappings;
 
-public class PieMapping : Profile
+public class PieMapping : IRegister
 {
-    public PieMapping()
+    public void Register(TypeAdapterConfig config)
     {
-        // PieAddViewModel -> PieDto
-        _ = CreateMap<PieAddViewModel, PieDto>()
-            .ForMember(dest => dest.ShortDescription, opts => opts.MapFrom(
-                src => src.PieDto!.ShortDescription))
-
-            .ForMember(dest => dest.LongDescription, opts => opts.MapFrom(
-                src => src.PieDto!.LongDescription))
-
-            .ForMember(dest => dest.Price, opts => opts.MapFrom(
-                src => src.PieDto!.Price))
-
-            .ForMember(dest => dest.AllergyInformation, opts => opts.MapFrom(
-                src => src.PieDto!.AllergyInformation))
-
-            .ForMember(dest => dest.ImageThumbnailUrl, opts => opts.MapFrom(
-                src => src.PieDto!.ImageThumbnailUrl))
-
-            .ForMember(dest => dest.ImageUrl, opts => opts.MapFrom(
-                src => src.PieDto!.ImageUrl))
-
-            .ForMember(dest => dest.InStock, opts => opts.MapFrom(
-                src => src.PieDto!.InStock))
-
-            .ForMember(dest => dest.IsPieOfTheWeek, opts => opts.MapFrom(
-                src => src.PieDto!.IsPieOfTheWeek))
-
-            .ForMember(dest => dest.Name, opts => opts.MapFrom(
-                src => src.PieDto!.Name))
-
-            // Todo: Check if this line shoulds be uncommented:
-            //.ForMember(dest => dest.RowVersion, opts => opts.MapFrom(src => src.PieDto!.RowVersion));
-            .ForMember(dest => dest.CategoryId, opts => opts.MapFrom(
-                src => src.PieDto!.CategoryId));     
+        config.NewConfig<PieAddViewModel, PieDto>()
+            .Map(dest => dest.ShortDescription, src => src.PieDto!.ShortDescription)
+            .Map(dest => dest.LongDescription, src => src.PieDto!.LongDescription)
+            .Map(dest => dest.Price, src => src.PieDto!.Price)
+            .Map(dest => dest.AllergyInformation, src => src.PieDto!.AllergyInformation)
+            .Map(dest => dest.ImageThumbnailUrl, src => src.PieDto!.ImageThumbnailUrl)
+            .Map(dest => dest.ImageUrl, src => src.PieDto!.ImageUrl)
+            .Map(dest => dest.InStock, src => src.PieDto!.InStock)
+            .Map(dest => dest.IsPieOfTheWeek, src => src.PieDto!.IsPieOfTheWeek)
+            .Map(dest => dest.Name, src => src.PieDto!.Name)
+            .Map(dest => dest.CategoryId, src => src.PieDto!.CategoryId);
     }
 }

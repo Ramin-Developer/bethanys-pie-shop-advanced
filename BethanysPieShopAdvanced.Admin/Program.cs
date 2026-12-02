@@ -3,8 +3,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Configure shared logging.
 builder.ConfigureLogging();
 
-// Add services from the shared configuration (DbContext, repos, services, mapper).
-builder.AddServices();
+// Add shared and Admin-specific services and mappings.
 builder.ConfigureServices();
 
 var app = builder.Build();

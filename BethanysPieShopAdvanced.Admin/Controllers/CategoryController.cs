@@ -1,4 +1,4 @@
-﻿namespace BethanysPieShop.Admin.Controllers;
+namespace BethanysPieShop.Admin.Controllers;
 
 [Route("/[controller]/[action]/")]
 public class CategoryController(
@@ -31,8 +31,9 @@ public class CategoryController(
         var selectedCategory = await _categoryService
             .GetCategoryByIdAsync(id);
 
-        var result = _mapper
-            .Map<DetailsCategoryDto>(selectedCategory);
+        DetailsCategoryDto? result = selectedCategory is null
+            ? null
+            : _mapper.Map<DetailsCategoryDto>(selectedCategory);
 
         return View(result);
     }

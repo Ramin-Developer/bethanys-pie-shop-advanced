@@ -1,4 +1,5 @@
-﻿global using AutoMapper;
+global using Mapster;
+global using MapsterMapper;
 global using BethanysPieShop.Admin;
 global using BethanysPieShop.Admin.Controllers;
 global using BethanysPieShop.Admin.Helpers;
