@@ -27,6 +27,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\BethanysPieShopAdvanced.Admin\BethanysPieShop.Admin.csproj">
+			<Aliases>Admin</Aliases>
+		</ProjectReference>
 		<ProjectReference Include="..\BethanysPieShopAdvanced.BusinessLogic\BethanysPieShop.BusinessLogic.csproj" />
 		<ProjectReference Include="..\BethanysPieShopAdvanced.Common\BethanysPieShop.Common.csproj" />
 		<ProjectReference Include="..\BethanysPieShopAdvanced.WebApi\BethanysPieShop.WebApi.csproj" />
