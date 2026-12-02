@@ -41,3 +41,6 @@ jobs:
           name: coverage-reports
           path: ${{ runner.temp }}/pie-shop-coverage
           if-no-files-found: error
+
+      - name: Check coverage floors
+        run: python3 scripts/check_coverage.py --input "$RUNNER_TEMP/pie-shop-coverage"

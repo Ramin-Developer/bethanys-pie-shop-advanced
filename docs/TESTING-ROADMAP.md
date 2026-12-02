@@ -11,7 +11,7 @@ what has been implemented and what remains.
 - The unit suite covers async-queryable service operations and repository sorting, paging, search, update, and delete behavior.
 - SQL-backed Aspire verification has been performed manually; it is not part of the automated integration suite.
 - Test-project builds treat xUnit1051 and CA1816 as errors; the existing CS8603 warning in `CategoryControllerTestsHappyPath.GetExpectedCategoryAsync` remains outside this targeted guard.
-- Next testing work includes agreed coverage thresholds.
+- CI enforces separate suite-wide coverage floors to guard the agreed baseline.
 
 ## Implemented
 
@@ -42,20 +42,20 @@ what has been implemented and what remains.
 - [x] **Async-queryable service tests** ([#44](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/44)) — completed with a deterministic async-queryable provider and pie/category branch coverage.
 - [x] **Repository tests** ([#45](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/45)) — completed for pie sorting, paging, search, update, delete, missing records, and deterministic concurrency-exception handling.
 - [x] **Real SQL Server Aspire smoke test** ([#46](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/46)) — manually verified migrations, seeded data, and isolated connection-string propagation to both apps under the HTTP and HTTPS AppHost profiles. Reproduction steps are in the [README](../README.md#real-sql-server-verification); this is not automated SQL test coverage.
-- [ ] **Coverage thresholds** — agree on exclusions and baselines before introducing a threshold gate.
+- [x] **Coverage thresholds** — enforce the agreed independent unit and integration baseline floors without changing Coverlet exclusions.
 - [x] **Regression guard** ([#49](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/49)) — `.editorconfig` promotes xUnit1051 and CA1816 to errors in the unit and integration test projects, including CI builds, without changing unrelated diagnostic severities.
 
 ## Coverage snapshot
 
-The following line / branch coverage is from separate Coverlet runs on 2026-12-02 after 59 unit tests and 25 integration tests. It is not combined: a line covered by either suite cannot be determined by adding these percentages. Admin and AppHost were not instrumented; generated and migration code is included.
+The following line / branch coverage is from separate Coverlet runs on 2026-12-02 after 59 unit tests and 29 integration tests. It is not combined: a line covered by either suite cannot be determined by adding these percentages. Admin and AppHost were not instrumented; generated and migration code is included.
 
 | Area | Unit | Integration |
 | --- | ---: | ---: |
 | BusinessLogic | 83.2% / 64.1% | 40.8% / 28.2% |
 | Common | 31.6% / 0.0% | 45.4% / 5.3% |
 | DataAccess | 17.9% / 56.4% | 17.5% / 20.5% |
-| Shared | Not instrumented | 55.1% / 30.9% |
-| WebApi | Not instrumented | 21.3% / 5.4% |
+| Shared | Not instrumented | 56.4% / 35.7% |
+| WebApi | Not instrumented | 67.0% / 44.4% |
 
 ### Reproduce the CI report
 
@@ -67,11 +67,14 @@ dotnet build BethanysPieShopAdvanced.App.slnx --configuration Release --no-resto
 dotnet test --solution BethanysPieShopAdvanced.App.slnx --configuration Release --no-build --no-restore
 python -m unittest discover -s scripts -p 'test_coverage.py'
 python scripts\coverage.py --configuration Release
+python scripts\check_coverage.py
 ```
 
-The script uses the centrally managed Coverlet collector and runs each test assembly separately through VSTest. Do not run other tests or builds concurrently against the same output directories: Coverlet temporarily instruments assemblies in place. `dotnet test --collect` is a VSTest option and does not work with the configured Microsoft.Testing.Platform runner. The script writes `unit.cobertura.xml`, `integration.cobertura.xml`, and `summary.md` under `TestResults\coverage`; CI publishes the summary in the job and uploads those files as the `coverage-reports` artifact. Pass `--output <directory>` to select another location.
+The script uses the centrally managed Coverlet collector and runs each test assembly separately through VSTest. Do not run other tests or builds concurrently against the same output directories: Coverlet temporarily instruments assemblies in place. `dotnet test --collect` is a VSTest option and does not work with the configured Microsoft.Testing.Platform runner. The script writes `unit.cobertura.xml`, `integration.cobertura.xml`, and `summary.md` under `TestResults\coverage`; CI publishes the summary in the job and uploads those files as the `coverage-reports` artifact before checking the floors. Pass `--output <directory>` to select another location and `--input <directory>` to check that location.
 
-The report uses Coverlet's default exclusions; generated and migration code is included. An assembly absent from a suite's Cobertura report is marked **Not instrumented** rather than 0%. Admin and AppHost are not exercised by these test suites. Separate percentages cannot be added to compute combined coverage. No coverage threshold is enforced.
+The coverage gate compares the exact covered/valid counts in each suite-wide report, not rounded percentages: unit requires at least **29% line / 52% branch**, and integration requires **37% line / 28% branch**. Both reports and nonzero valid line and branch counts are required. These are baseline regression floors, not aspirational coverage targets.
+
+The report uses Coverlet's default exclusions; generated and migration code is included. An assembly absent from a suite's Cobertura report is marked **Not instrumented** rather than 0%. Admin and AppHost are not exercised by these test suites and are not measured by the gate. Separate percentages cannot be added to compute combined coverage; the gate does not enforce per-assembly floors.
 
 ## Notes
 
