@@ -7,8 +7,8 @@ what has been implemented and what remains.
 
 - The solution targets .NET 10 and uses xUnit v3 with Microsoft.Testing.Platform.
 - On 2026-12-02, the full solution run passed **23 unit tests and 25 integration tests**.
-- Coverage was collected separately for the unit and integration test assemblies. See the snapshot below; it is not a combined solution coverage percentage.
-- Next testing work includes async-queryable service tests and automated coverage reporting.
+- CI collects coverage separately for unit and integration assemblies, publishes a per-project summary, and uploads Cobertura reports.
+- Next testing work includes async-queryable service tests and repository tests.
 
 ## Implemented
 
@@ -33,7 +33,7 @@ what has been implemented and what remains.
 
 - [ ] **Async-queryable service tests** ([#44](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/44)) — cover service query, pagination, sorting, search, update, and delete paths with a reliable async-capable query provider.
 - [ ] **Repository tests** ([#45](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/45)) — cover sorting, paging, search, and concurrency handling. Use a deterministic concurrency setup; the EF Core InMemory provider does not necessarily reproduce SQL Server concurrency semantics.
-- [ ] **Automatic code coverage** ([#43](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/43)) — publish per-project summaries and coverage artifacts in GitHub Actions. Consider thresholds after agreeing on exclusions and baselines.
+- [ ] **Coverage thresholds** — agree on exclusions and baselines before introducing a threshold gate.
 - [ ] **Regression guard** ([#49](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/49)) — evaluate targeted analyzer severity settings in CI so the xUnit1051/CA1816 fixes cannot silently regress.
 
 ## Coverage snapshot
@@ -48,16 +48,21 @@ The following line / branch coverage is from separate Coverlet runs on 2026-12-0
 | Shared | Not instrumented | 56.2% / 30.9% |
 | WebApi | Not instrumented | 16.0% / 5.4% |
 
-For a local Windows snapshot, build the solution and run each assembly separately with its existing Coverlet collector. `dotnet test --collect` is a VSTest option and does not work with the configured Microsoft.Testing.Platform runner.
+### Reproduce the CI report
+
+Install Python 3, restore and build the solution, then run all tests and collect coverage from the repository root:
 
 ```powershell
-dotnet build BethanysPieShopAdvanced.App.slnx
-$collector = Join-Path $env:USERPROFILE '.nuget\packages\coverlet.collector\10.1.1\build\netstandard2.0'
-dotnet vstest BethanysPieShopAdvanced.UnitTests\bin\Debug\net10.0\BethanysPieShop.UnitTests.dll "--TestAdapterPath:$collector" '--collect:XPlat Code Coverage' '--ResultsDirectory:TestResults\unit'
-dotnet vstest BethanysPieShopAdvanced.IntegrationTests\bin\Debug\net10.0\BethanysPieShop.IntegrationTests.dll "--TestAdapterPath:$collector" '--collect:XPlat Code Coverage' '--ResultsDirectory:TestResults\integration'
+dotnet restore BethanysPieShopAdvanced.App.slnx
+dotnet build BethanysPieShopAdvanced.App.slnx --configuration Release --no-restore
+dotnet test --solution BethanysPieShopAdvanced.App.slnx --configuration Release --no-build --no-restore
+python -m unittest discover -s scripts -p 'test_coverage.py'
+python scripts\coverage.py --configuration Release
 ```
 
-These runs produce Cobertura XML attachments. Update the collector path if its centrally managed version changes. CI currently builds and runs tests but does not publish coverage.
+The script uses the centrally managed Coverlet collector and runs each test assembly separately through VSTest. Do not run other tests or builds concurrently against the same output directories: Coverlet temporarily instruments assemblies in place. `dotnet test --collect` is a VSTest option and does not work with the configured Microsoft.Testing.Platform runner. The script writes `unit.cobertura.xml`, `integration.cobertura.xml`, and `summary.md` under `TestResults\coverage`; CI publishes the summary in the job and uploads those files as the `coverage-reports` artifact. Pass `--output <directory>` to select another location.
+
+The report uses Coverlet's default exclusions; generated and migration code is included. An assembly absent from a suite's Cobertura report is marked **Not instrumented** rather than 0%. Admin and AppHost are not exercised by these test suites. Separate percentages cannot be added to compute combined coverage. No coverage threshold is enforced.
 
 ## Notes
 
