@@ -136,10 +136,10 @@ public class PieRepository(PieShopDbContext dbContext) : IPieRepository
         return ApplyPaging(pies, requestPage);
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Preserve the public instance API.")]
     public IQueryable<Pie> ApplyPaging(IQueryable<Pie> pies, RequestPage requestPage)
     {
-        if (requestPage == null)
-            throw new ArgumentNullException(nameof(requestPage));
+        ArgumentNullException.ThrowIfNull(requestPage);
 
         var pageNumber = requestPage.PageNumber;
         var pageSize = requestPage.PageSize;
@@ -149,7 +149,7 @@ public class PieRepository(PieShopDbContext dbContext) : IPieRepository
             .Take(pageSize);
     }
 
-    private Expression<Func<Pie, bool>> IncludeSearchConditions(string searchQuery) => pie =>
+    private static Expression<Func<Pie, bool>> IncludeSearchConditions(string searchQuery) => pie =>
         pie.Name.Contains(searchQuery) ||
         pie.ShortDescription != null && pie.ShortDescription.Contains(searchQuery) ||
         pie.LongDescription != null && pie.LongDescription!.Contains(searchQuery);

@@ -102,7 +102,7 @@ public class PieHelperService(ICategoryService catService, IPieService pieServic
             NameSortParam = GetSortParam(PieSortOption.NameAsc, sortOption),
             CategoryNameSortParam = GetSortParam(PieSortOption.CategoryNameAsc, sortOption),
             PriceSortParam = GetSortParam(PieSortOption.PriceAsc, sortOption),
-            CurrentSort = Enum.GetName(typeof(PieSortOption), sortOption)!
+            CurrentSort = Enum.GetName(sortOption)!
         };
     }
 

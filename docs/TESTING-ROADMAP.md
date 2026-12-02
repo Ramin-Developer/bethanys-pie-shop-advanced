@@ -54,7 +54,7 @@ The following line / branch coverage is from separate Coverlet runs on 2026-12-0
 | --- | ---: | ---: |
 | BusinessLogic | 83.2% / 64.1% | 52.6% / 34.6% |
 | Common | 31.6% / 0.0% | 49.0% / 5.3% |
-| DataAccess | 17.8% / 56.4% | 18.7% / 23.1% |
+| DataAccess | 17.8% / 54.0% | 18.8% / 24.3% |
 | Shared | Not instrumented | 56.9% / 38.1% |
 | WebApi | Not instrumented | 67.0% / 44.4% |
 | Admin | Not instrumented | 33.3% / 34.8% |
