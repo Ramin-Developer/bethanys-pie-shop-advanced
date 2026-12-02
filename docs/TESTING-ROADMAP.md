@@ -6,10 +6,10 @@ what has been implemented and what remains.
 ## Status
 
 - The solution targets .NET 10 and uses xUnit v3 with Microsoft.Testing.Platform.
-- The full solution now has **35 unit tests and 25 integration tests** (60 tests total).
+- The full solution now has **59 unit tests and 25 integration tests** (84 tests total).
 - CI collects coverage separately for unit and integration assemblies, publishes a per-project summary, and uploads Cobertura reports.
-- The unit suite now contains 35 tests, including async-queryable and deeper service update/delete coverage.
-- Next testing work includes repository tests and SQL-backed Aspire verification.
+- The unit suite covers async-queryable service operations and repository sorting, paging, search, update, and delete behavior.
+- Next testing work includes SQL-backed Aspire verification and agreed coverage thresholds.
 
 ## Implemented
 
@@ -30,24 +30,26 @@ what has been implemented and what remains.
 	`UpdateCategoryAsync` null guard, `DeleteCategoryAsync` not-found.
   - [x] Async-queryable unit coverage — pie query, pagination, sorting, search, update, and delete paths.
   - [x] Deeper category update/delete coverage — matching, duplicate, empty-list, and has-pies branches.
-  - Current status: **35 unit tests passing**.
+  - [x] `PieRepositoryTests` — all sort options, paging, search across name/descriptions and category filter, update/delete success and missing cases.
+  - [x] Concurrency handling — deterministic `DbUpdateConcurrencyException` from a test context; verifies zero rows returned and stored data unchanged. This does not claim that EF InMemory reproduces SQL Server concurrency.
+  - Current status: **59 unit tests passing**.
 
 ## Planned / TODO
 
 - [x] **Async-queryable service tests** ([#44](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/44)) — completed with a deterministic async-queryable provider and pie/category branch coverage.
-- [ ] **Repository tests** ([#45](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/45)) — cover sorting, paging, search, and concurrency handling. Use a deterministic concurrency setup; the EF Core InMemory provider does not necessarily reproduce SQL Server concurrency semantics.
+- [x] **Repository tests** ([#45](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/45)) — completed for pie sorting, paging, search, update, delete, missing records, and deterministic concurrency-exception handling.
 - [ ] **Coverage thresholds** — agree on exclusions and baselines before introducing a threshold gate.
 - [ ] **Regression guard** ([#49](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/49)) — evaluate targeted analyzer severity settings in CI so the xUnit1051/CA1816 fixes cannot silently regress.
 
 ## Coverage snapshot
 
-The following line / branch coverage is from separate Coverlet runs on 2026-12-02 after 35 unit tests and 25 integration tests. It is not combined: a line covered by either suite cannot be determined by adding these percentages. Admin and AppHost were not instrumented; generated and migration code is included.
+The following line / branch coverage is from separate Coverlet runs on 2026-12-02 after 59 unit tests and 25 integration tests. It is not combined: a line covered by either suite cannot be determined by adding these percentages. Admin and AppHost were not instrumented; generated and migration code is included.
 
 | Area | Unit | Integration |
 | --- | ---: | ---: |
 | BusinessLogic | 83.2% / 64.1% | 40.8% / 28.2% |
-| Common | 28.1% / 0.0% | 45.4% / 5.3% |
-| DataAccess | 0.0% / 0.0% | 17.5% / 20.5% |
+| Common | 31.6% / 0.0% | 45.4% / 5.3% |
+| DataAccess | 17.9% / 56.4% | 17.5% / 20.5% |
 | Shared | Not instrumented | 55.1% / 30.9% |
 | WebApi | Not instrumented | 21.3% / 5.4% |
 
