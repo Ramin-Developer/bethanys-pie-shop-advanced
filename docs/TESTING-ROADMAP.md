@@ -9,7 +9,8 @@ what has been implemented and what remains.
 - The full solution now has **59 unit tests and 25 integration tests** (84 tests total).
 - CI collects coverage separately for unit and integration assemblies, publishes a per-project summary, and uploads Cobertura reports.
 - The unit suite covers async-queryable service operations and repository sorting, paging, search, update, and delete behavior.
-- Next testing work includes SQL-backed Aspire verification and agreed coverage thresholds.
+- SQL-backed Aspire verification has been performed manually; it is not part of the automated integration suite.
+- Next testing work includes agreed coverage thresholds.
 
 ## Implemented
 
@@ -38,6 +39,7 @@ what has been implemented and what remains.
 
 - [x] **Async-queryable service tests** ([#44](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/44)) — completed with a deterministic async-queryable provider and pie/category branch coverage.
 - [x] **Repository tests** ([#45](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/45)) — completed for pie sorting, paging, search, update, delete, missing records, and deterministic concurrency-exception handling.
+- [x] **Real SQL Server Aspire smoke test** ([#46](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/46)) — manually verified migrations, seeded data, and isolated connection-string propagation to both apps under the HTTP and HTTPS AppHost profiles. Reproduction steps are in the [README](../README.md#real-sql-server-verification); this is not automated SQL test coverage.
 - [ ] **Coverage thresholds** — agree on exclusions and baselines before introducing a threshold gate.
 - [ ] **Regression guard** ([#49](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/49)) — evaluate targeted analyzer severity settings in CI so the xUnit1051/CA1816 fixes cannot silently regress.
 
