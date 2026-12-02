@@ -1,8 +1,10 @@
 # .NET 10.0 Upgrade Plan
 
-## Execution Steps
+> Historical planning record: the solution now targets .NET 10. The proposed steps and package versions below describe the original upgrade plan, not current work or current dependency versions. See `Directory.Packages.props`, the README, and `docs/TESTING-ROADMAP.md` for current configuration and remaining testing work.
 
-Execute steps below sequentially one by one in the order they are listed.
+## Original Execution Steps
+
+The original plan called for the following steps in sequence.
 
 1. Validate that an .NET 10.0 SDK required for this upgrade is installed on the machine and if not, help to get it installed.
 2. Ensure that the SDK version specified in global.json files is compatible with the .NET 10.0 upgrade.
