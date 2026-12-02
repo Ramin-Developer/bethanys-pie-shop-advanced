@@ -1,7 +1,3 @@
-using BethanysPieShop.DataAccess.Context;
-using BethanysPieShop.DataAccess.Repositories;
-using Microsoft.EntityFrameworkCore;
-
 namespace BethanysPieShop.UnitTests.Repositories;
 
 public class PieRepositoryTests

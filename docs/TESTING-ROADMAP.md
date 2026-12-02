@@ -6,17 +6,18 @@ what has been implemented and what remains.
 ## Status
 
 - The solution targets .NET 10 and uses xUnit v3 with Microsoft.Testing.Platform.
-- The full solution now has **59 unit tests and 29 integration tests** (88 tests total).
+- The full solution has **59 unit tests and 37 integration tests** (96 tests total).
 - CI collects coverage separately for unit and integration assemblies, publishes a per-project summary, and uploads Cobertura reports.
+- Admin MVC integration tests exercise rendered UI routes and anti-forgery-protected pie/category form submissions against an isolated in-memory database.
 - The unit suite covers async-queryable service operations and repository sorting, paging, search, update, and delete behavior.
 - SQL-backed Aspire verification has been performed manually; it is not part of the automated integration suite.
-- Test-project builds treat xUnit1051 and CA1816 as errors; the existing CS8603 warning in `CategoryControllerTestsHappyPath.GetExpectedCategoryAsync` remains outside this targeted guard.
+- Test-project builds treat xUnit1051 and CA1816 as errors; category tests explicitly report missing expected seed data.
 - CI enforces separate suite-wide coverage floors to guard the agreed baseline.
 
 ## Implemented
 
 - [x] **Integration tests** (`BethanysPieShopAdvanced.IntegrationTests`) — end-to-end
-  controller/API coverage against an in-memory database (`CustomWebApplicationFactory`).
+  API and Admin MVC coverage against isolated in-memory databases (`CustomWebApplicationFactory` and `AdminWebApplicationFactory`).
 - [x] **Swagger endpoints** — development JSON and UI are available, catalog operations appear in the document, and neither endpoint is exposed in production.
 - [x] **xUnit1051 compliance** — all async test calls pass
   `TestContext.Current.CancellationToken`.
@@ -47,25 +48,28 @@ what has been implemented and what remains.
 
 ## Coverage snapshot
 
-The following line / branch coverage is from separate Coverlet runs on 2026-12-02 after 59 unit tests and 29 integration tests. It is not combined: a line covered by either suite cannot be determined by adding these percentages. Admin and AppHost were not instrumented; generated and migration code is included.
+The following line / branch coverage is from separate Coverlet runs on 2026-12-02 after 59 unit tests and 37 integration tests. It is not combined: a line covered by either suite cannot be determined by adding these percentages. Admin is now instrumented by the integration suite; AppHost remains uninstrumented. Generated and migration code is included.
 
 | Area | Unit | Integration |
 | --- | ---: | ---: |
-| BusinessLogic | 83.2% / 64.1% | 40.8% / 28.2% |
-| Common | 31.6% / 0.0% | 45.4% / 5.3% |
-| DataAccess | 17.9% / 56.4% | 17.5% / 20.5% |
-| Shared | Not instrumented | 56.4% / 35.7% |
+| BusinessLogic | 83.2% / 64.1% | 52.6% / 34.6% |
+| Common | 31.6% / 0.0% | 49.0% / 5.3% |
+| DataAccess | 17.8% / 54.0% | 18.8% / 24.3% |
+| Shared | Not instrumented | 56.9% / 38.1% |
 | WebApi | Not instrumented | 67.0% / 44.4% |
+| Admin | Not instrumented | 33.3% / 34.8% |
 
 ### Reproduce the CI report
 
 Install Python 3, restore and build the solution, then run all tests and collect coverage from the repository root:
 
+Visual Studio's **CoverageTools** Python project includes the coverage scripts and sets the repository root as its import search path. Install the **Python development** workload to use its IntelliSense. This tooling project is excluded from solution builds; .NET builds and CI do not require that workload. After pulling this change, reopen the solution so Visual Studio loads the Python project rather than analyzing the scripts as loose files.
+
 ```powershell
 dotnet restore BethanysPieShopAdvanced.App.slnx
 dotnet build BethanysPieShopAdvanced.App.slnx --configuration Release --no-restore
 dotnet test --solution BethanysPieShopAdvanced.App.slnx --configuration Release --no-build --no-restore
-python -m unittest discover -s scripts -p 'test_coverage.py'
+python -m unittest discover -s scripts -t . -p 'test_coverage.py'
 python scripts\coverage.py --configuration Release
 python scripts\check_coverage.py
 ```
@@ -74,7 +78,7 @@ The script uses the centrally managed Coverlet collector and runs each test asse
 
 The coverage gate compares the exact covered/valid counts in each suite-wide report, not rounded percentages: unit requires at least **29% line / 52% branch**, and integration requires **37% line / 28% branch**. Both reports and nonzero valid line and branch counts are required. These are baseline regression floors, not aspirational coverage targets.
 
-The report uses Coverlet's default exclusions; generated and migration code is included. An assembly absent from a suite's Cobertura report is marked **Not instrumented** rather than 0%. Admin and AppHost are not exercised by these test suites and are not measured by the gate. Separate percentages cannot be added to compute combined coverage; the gate does not enforce per-assembly floors.
+The report uses Coverlet's default exclusions; generated and migration code is included. An assembly absent from a suite's Cobertura report is marked **Not instrumented** rather than 0%. AppHost is not exercised by these test suites and is not measured by the gate. Separate percentages cannot be added to compute combined coverage; the gate does not enforce per-assembly floors.
 
 ## Notes
 

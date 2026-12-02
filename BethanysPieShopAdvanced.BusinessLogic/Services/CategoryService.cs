@@ -71,9 +71,7 @@ public class CategoryService(ICategoryRepository categoryRepository, IMapper map
     private async Task<bool> CanPerformOperation(
         CrudOperation operation,
         CategoryDto categoryDto,
-        int? id = null)
-    {
-        return operation switch
+        int? id = null) => operation switch
         {
             CrudOperation.Update => await CanUpdateCategory(categoryDto),
             CrudOperation.Delete =>
@@ -83,7 +81,6 @@ public class CategoryService(ICategoryRepository categoryRepository, IMapper map
 
             _ => throw new NotImplementedException()
         };
-    }
 
     private async Task<bool> CanUpdateCategory(CategoryDto categoryDto)
     {

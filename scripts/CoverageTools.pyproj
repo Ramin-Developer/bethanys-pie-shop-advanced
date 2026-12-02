@@ -1,0 +1,18 @@
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{B22E2EF5-79CB-477B-96B5-DB5D08CBB733}</ProjectGuid>
+    <ProjectHome>.</ProjectHome>
+    <StartupFile>test_coverage.py</StartupFile>
+    <SearchPath>..\</SearchPath>
+    <WorkingDirectory>..</WorkingDirectory>
+    <Name>CoverageTools</Name>
+    <LaunchProvider>Standard Python launcher</LaunchProvider>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="__init__.py" />
+    <Compile Include="coverage.py" />
+    <Compile Include="check_coverage.py" />
+    <Compile Include="test_coverage.py" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
+</Project>

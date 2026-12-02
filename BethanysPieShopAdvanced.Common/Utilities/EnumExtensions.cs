@@ -2,16 +2,13 @@
 
 public static class EnumExtensions
 {
-    public static string GetDisplayName(this Enum value)
-    {
-        return value
+    public static string GetDisplayName(this Enum value) => value
             .GetType()
             .GetMember(value.ToString())
             .First()
             .GetCustomAttribute<DisplayAttribute>()
             ?.GetName()
                ?? value.ToString();
-    }
 
     public static TEnum GetCounterpart<TEnum>(this TEnum enumValue) where TEnum : Enum
     {
