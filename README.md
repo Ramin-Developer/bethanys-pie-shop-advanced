@@ -38,6 +38,7 @@ Flow: **UI / API → BusinessLogic (services) → DataAccess (repositories) → 
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [Aspire CLI](https://aspire.dev/get-started/install-cli/) for AppHost orchestration
 - SQL Server (LocalDB or a local/remote instance)
 - Visual Studio 2026 or the `dotnet` CLI
 

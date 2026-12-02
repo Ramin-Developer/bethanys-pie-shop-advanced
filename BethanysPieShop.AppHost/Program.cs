@@ -1,4 +1,4 @@
-﻿var builder = DistributedApplication.CreateBuilder(args);
+var builder = DistributedApplication.CreateBuilder(args);
 
 // Resolve the SQL connection string from configuration (appsettings, user secrets, or environment).
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -7,11 +7,11 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
         "Set it in appsettings.Development.json, user secrets, or an environment variable.");
 
 // Add the Admin (MVC) project as an orchestrated resource.
-var admin = builder.AddProject<Projects.BethanysPieShop_Admin>("admin")
+var admin = builder.AddDotnetProject("admin", Path.Combine("..", "BethanysPieShopAdvanced.Admin", "BethanysPieShop.Admin.csproj"))
     .WithEnvironment("ConnectionStrings__DefaultConnection", connectionString);
 
 // Add the Web API project as an orchestrated resource.
-var api = builder.AddProject<Projects.BethanysPieShop_WebApi>("webapi")
+var api = builder.AddDotnetProject("webapi", Path.Combine("..", "BethanysPieShopAdvanced.WebApi", "BethanysPieShop.WebApi.csproj"))
     .WithEnvironment("ConnectionStrings__DefaultConnection", connectionString);
 
 // Express the dependency: the Admin UI references the Web API.
