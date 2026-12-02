@@ -52,10 +52,10 @@ The following line / branch coverage is from separate Coverlet runs on 2026-12-0
 
 | Area | Unit | Integration |
 | --- | ---: | ---: |
-| BusinessLogic | 83.2% / 64.1% | 52.9% / 34.6% |
+| BusinessLogic | 83.2% / 64.1% | 52.6% / 34.6% |
 | Common | 31.6% / 0.0% | 49.0% / 5.3% |
-| DataAccess | 17.9% / 56.4% | 18.9% / 23.1% |
-| Shared | Not instrumented | 57.0% / 38.1% |
+| DataAccess | 17.8% / 56.4% | 18.7% / 23.1% |
+| Shared | Not instrumented | 56.9% / 38.1% |
 | WebApi | Not instrumented | 67.0% / 44.4% |
 | Admin | Not instrumented | 33.3% / 34.8% |
 
@@ -67,7 +67,7 @@ Install Python 3, restore and build the solution, then run all tests and collect
 dotnet restore BethanysPieShopAdvanced.App.slnx
 dotnet build BethanysPieShopAdvanced.App.slnx --configuration Release --no-restore
 dotnet test --solution BethanysPieShopAdvanced.App.slnx --configuration Release --no-build --no-restore
-python -m unittest discover -s scripts -p 'test_coverage.py'
+python -m unittest discover -s scripts -t . -p 'test_coverage.py'
 python scripts\coverage.py --configuration Release
 python scripts\check_coverage.py
 ```

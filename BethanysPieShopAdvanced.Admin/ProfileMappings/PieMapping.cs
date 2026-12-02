@@ -2,9 +2,7 @@ namespace BethanysPieShop.Admin.ProfileMappings;
 
 public class PieMapping : IRegister
 {
-    public void Register(TypeAdapterConfig config)
-    {
-        config.NewConfig<PieAddViewModel, PieDto>()
+    public void Register(TypeAdapterConfig config) => config.NewConfig<PieAddViewModel, PieDto>()
             .Map(dest => dest.ShortDescription, src => src.PieDto!.ShortDescription)
             .Map(dest => dest.LongDescription, src => src.PieDto!.LongDescription)
             .Map(dest => dest.Price, src => src.PieDto!.Price)
@@ -15,5 +13,4 @@ public class PieMapping : IRegister
             .Map(dest => dest.IsPieOfTheWeek, src => src.PieDto!.IsPieOfTheWeek)
             .Map(dest => dest.Name, src => src.PieDto!.Name)
             .Map(dest => dest.CategoryId, src => src.PieDto!.CategoryId);
-    }
 }

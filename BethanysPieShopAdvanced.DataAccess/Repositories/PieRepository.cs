@@ -1,4 +1,4 @@
-﻿namespace BethanysPieShop.DataAccess.Repositories;
+namespace BethanysPieShop.DataAccess.Repositories;
 
 public class PieRepository(PieShopDbContext dbContext) : IPieRepository
 {
@@ -43,13 +43,10 @@ public class PieRepository(PieShopDbContext dbContext) : IPieRepository
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == id);
 
-    public async Task<Pie?> GetPieByNameAsync(string name)
-    {
-        return await _dbContext
+    public async Task<Pie?> GetPieByNameAsync(string name) => await _dbContext
             .Pies
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Name == name);
-    }
 
     public async Task<int> GetPiesCountAsync() =>
         await _dbContext
@@ -79,7 +76,7 @@ public class PieRepository(PieShopDbContext dbContext) : IPieRepository
         // If the Pie exists, proceed to update it
         // Todo: Use mapping instead
         _dbContext.Entry(existingPie).CurrentValues.SetValues(updatedPie);
-        
+
         try
         {
             var rowsAffected = await _dbContext.SaveChangesAsync();
@@ -152,13 +149,10 @@ public class PieRepository(PieShopDbContext dbContext) : IPieRepository
             .Take(pageSize);
     }
 
-    private Expression<Func<Pie, bool>> IncludeSearchConditions(string searchQuery)
-    {
-        return pie =>
-            pie.Name.Contains(searchQuery) ||
-            pie.ShortDescription != null && pie.ShortDescription.Contains(searchQuery) ||
-            pie.LongDescription != null && pie.LongDescription!.Contains(searchQuery);
-    }
+    private Expression<Func<Pie, bool>> IncludeSearchConditions(string searchQuery) => pie =>
+        pie.Name.Contains(searchQuery) ||
+        pie.ShortDescription != null && pie.ShortDescription.Contains(searchQuery) ||
+        pie.LongDescription != null && pie.LongDescription!.Contains(searchQuery);
 
     private readonly PieShopDbContext _dbContext = dbContext
         ?? throw new ArgumentNullException(nameof(dbContext), GeneralValues.ArgumentNullError);

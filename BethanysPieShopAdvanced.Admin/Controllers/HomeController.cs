@@ -4,10 +4,7 @@ public class HomeController(ILogger<HomeController> logger, IPieModelErrorServic
     : BaseController<HomeController>(logger, errorService)
 {
     [HttpGet]
-    public IActionResult Index()
-    {
-        return View();
-    }
+    public IActionResult Index() => View();
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(string message = null!, string details = null!) =>

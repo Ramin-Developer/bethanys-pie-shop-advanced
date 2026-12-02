@@ -15,15 +15,13 @@ public static class ServiceConfiguration
         builder.Services.AddHealthChecks();
     }
 
-    private static void AddControllerSettings(WebApplicationBuilder builder)
-    {
+    private static void AddControllerSettings(WebApplicationBuilder builder) =>
         _ = builder.Services.AddControllers().AddJsonOptions(options =>
         {
             options.JsonSerializerOptions.PropertyNamingPolicy = null;
             options.JsonSerializerOptions.DictionaryKeyPolicy = null;
             options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
         });
-    }
 
     private static void AddDbContext(WebApplicationBuilder builder)
     {
@@ -74,10 +72,9 @@ public static class ServiceConfiguration
         params System.Reflection.Assembly[] mappingAssemblies)
     {
         var config = new TypeAdapterConfig();
-        config.Scan(mappingAssemblies
+        config.Scan([.. mappingAssemblies
             .Append(typeof(CategoryProfileMapping).Assembly)
-            .Distinct()
-            .ToArray());
+            .Distinct()]);
 
         _ = builder.Services.AddSingleton(config);
         _ = builder.Services.AddScoped<IMapper, ServiceMapper>();

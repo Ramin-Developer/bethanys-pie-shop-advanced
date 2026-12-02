@@ -1,16 +1,18 @@
-﻿namespace BethanysPieShop.Admin.Helpers;
+namespace BethanysPieShop.Admin.Helpers;
 
 public class PieHelperService(ICategoryService catService, IPieService pieService) :
     IPieHelperService
 {
-    public IEnumerable<SelectListItem> GetSelectList(IEnumerable<CategoryDto> catDTOs, int? selectedId) =>
-        catDTOs.Select(c => new SelectListItem
+    public IEnumerable<SelectListItem> GetSelectList(IEnumerable<CategoryDto> catDTOs, int? selectedId)
+    {
+        List<SelectListItem> items = [.. catDTOs.Select(c => new SelectListItem
         {
             Value = c.Id.ToString(),
             Text = c.Name,
             Selected = c.Id == selectedId.GetValueOrDefault()
-        })
-        .ToList();
+        })];
+        return items;
+    }
 
     public async Task PopulateCategorySelectListAsync(PieAddViewModel pieAddViewModel)
     {
@@ -70,15 +72,12 @@ public class PieHelperService(ICategoryService catService, IPieService pieServic
     }
 
     public async Task<PaginatedPieViewModel> CreatePaginatedSortedViewModel(
-        int? pageNumber, PieGroupOption groupOption, PieSortOption sortOption)
-    {
-        return groupOption switch
+        int? pageNumber, PieGroupOption groupOption, PieSortOption sortOption) => groupOption switch
         {
             PieGroupOption.Paging => await CreatePaginatedViewModel(pageNumber),
             PieGroupOption.PagingSorting => await CreatePaginatedSortedViewModel(pageNumber, sortOption),
             _ => throw new ArgumentOutOfRangeException(nameof(groupOption)),
         };
-    }
 
     private async Task<PaginatedPieViewModel> CreatePaginatedViewModel(int? pageNumber)
     {

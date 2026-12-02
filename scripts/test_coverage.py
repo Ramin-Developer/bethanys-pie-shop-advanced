@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.check_coverage import check_report
-from scripts.coverage import read_report, render_summary, validate_suite
+from .check_coverage import check_report
+from .coverage import read_report, render_summary, validate_suite
 
 
 class CoverageReportTests(unittest.TestCase):

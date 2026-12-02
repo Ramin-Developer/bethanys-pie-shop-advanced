@@ -2,10 +2,7 @@
 
 public class OrderLineConfiguration : IEntityTypeConfiguration<OrderLine>
 {
-    public void Configure(EntityTypeBuilder<OrderLine> builder)
-    {
-        builder
+    public void Configure(EntityTypeBuilder<OrderLine> builder) => builder
             .Property(ol => ol.Price)
             .HasColumnType("decimal(18, 2)");
-    }
 }
