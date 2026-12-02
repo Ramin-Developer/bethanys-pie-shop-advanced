@@ -122,4 +122,71 @@ public class CategoryServiceTests
 
         await act.Should().ThrowAsync<EntityNotFoundException<Category>>();
     }
+
+    [Fact]
+    public async Task UpdateCategoryAsync_WithMatchingNameAndId_UpdatesCategory()
+    {
+        var dto = new CategoryDto { Id = 1, Name = "FruitPies" };
+        var existingCategory = new Category { Id = 1, Name = "FruitPies" };
+        var updatedCategory = new Category { Id = 1, Name = "FruitPies" };
+        _categoryRepo.FindCategoryByTypeAsync(CategoryType.FruitPies).Returns(existingCategory);
+        _mapper.Map<CategoryDto>(existingCategory).Returns(dto);
+        _mapper.Map<Category>(dto).Returns(updatedCategory);
+        _categoryRepo.UpdateCategoryAsync(updatedCategory).Returns(1);
+        var sut = CreateSut();
+
+        var result = await sut.UpdateCategoryAsync(dto);
+
+        result.Should().Be(1);
+        await _categoryRepo.Received(1).UpdateCategoryAsync(updatedCategory);
+    }
+
+    [Fact]
+    public async Task UpdateCategoryAsync_WithDuplicateName_ThrowsEntityDuplicationException()
+    {
+        var dto = new CategoryDto { Id = 1, Name = "FruitPies" };
+        var existingCategory = new Category { Id = 2, Name = "FruitPies" };
+        _categoryRepo.FindCategoryByTypeAsync(CategoryType.FruitPies).Returns(existingCategory);
+        _mapper.Map<CategoryDto>(existingCategory).Returns(new CategoryDto { Id = 2, Name = "FruitPies" });
+        var sut = CreateSut();
+
+        Func<Task> act = () => sut.UpdateCategoryAsync(dto);
+
+        await act.Should().ThrowAsync<EntityDuplicationException<Category>>();
+    }
+
+    [Fact]
+    public async Task DeleteCategoryAsync_WhenCategoryHasNoPies_DeletesCategory()
+    {
+        var category = new Category { Id = 1, Name = "FruitPies" };
+        var dto = new CategoryDto { Id = 1, Name = "FruitPies", PieList = [] };
+        _categoryRepo.GetCategoryByIdAsync(1).Returns(category);
+        _mapper.Map<CategoryDto>(category).Returns(dto);
+        _categoryRepo.DeleteCategoryAsync(1).Returns(1);
+        var sut = CreateSut();
+
+        var result = await sut.DeleteCategoryAsync(1);
+
+        result.Should().Be(1);
+        await _categoryRepo.Received(1).DeleteCategoryAsync(1);
+    }
+
+    [Fact]
+    public async Task DeleteCategoryAsync_WhenCategoryHasPies_ThrowsCategoryNotEmptyException()
+    {
+        var category = new Category { Id = 1, Name = "FruitPies" };
+        var dto = new CategoryDto
+        {
+            Id = 1,
+            Name = "FruitPies",
+            PieList = [new PieDto { Id = 10, CategoryId = 1 }],
+        };
+        _categoryRepo.GetCategoryByIdAsync(1).Returns(category);
+        _mapper.Map<CategoryDto>(category).Returns(dto);
+        var sut = CreateSut();
+
+        Func<Task> act = () => sut.DeleteCategoryAsync(1);
+
+        await act.Should().ThrowAsync<CategoryNotEmptyException>();
+    }
 }
