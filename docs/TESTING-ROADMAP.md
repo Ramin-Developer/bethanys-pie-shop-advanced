@@ -63,6 +63,8 @@ The following line / branch coverage is from separate Coverlet runs on 2026-12-0
 
 Install Python 3, restore and build the solution, then run all tests and collect coverage from the repository root:
 
+Visual Studio's **CoverageTools** Python project includes the coverage scripts and sets the repository root as its import search path. Install the **Python development** workload to use its IntelliSense. This tooling project is excluded from solution builds; .NET builds and CI do not require that workload. After pulling this change, reopen the solution so Visual Studio loads the Python project rather than analyzing the scripts as loose files.
+
 ```powershell
 dotnet restore BethanysPieShopAdvanced.App.slnx
 dotnet build BethanysPieShopAdvanced.App.slnx --configuration Release --no-restore

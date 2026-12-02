@@ -20,4 +20,8 @@
   <Project Path="BethanysPieShopAdvanced.IntegrationTests/BethanysPieShop.IntegrationTests.csproj" />
   <Project Path="BethanysPieShopAdvanced.Shared/BethanysPieShop.Shared.csproj" />
   <Project Path="BethanysPieShopAdvanced.WebApi/BethanysPieShop.WebApi.csproj" />
+  <Project Path="scripts/CoverageTools.pyproj" Type="888888a0-9f3d-457c-b088-3a5042f75d52" Id="b22e2ef5-79cb-477b-96b5-db5d08cbb733">
+    <Platform Project="AnyCPU" />
+    <Build Project="false" />
+  </Project>
 </Solution>
