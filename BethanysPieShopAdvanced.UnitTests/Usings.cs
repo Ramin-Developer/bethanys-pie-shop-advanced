@@ -1,4 +1,4 @@
-﻿global using AutoMapper;
+global using MapsterMapper;
 global using AwesomeAssertions;
 global using BethanysPieShop.BusinessLogic.Services;
 global using BethanysPieShop.Common.CustomExceptions;

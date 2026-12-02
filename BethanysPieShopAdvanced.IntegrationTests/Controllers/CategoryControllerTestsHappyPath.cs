@@ -1,4 +1,4 @@
-﻿namespace BethanysPieShop.IntegrationTests.Controllers;
+namespace BethanysPieShop.IntegrationTests.Controllers;
 
 [Collection("Database Collection")]
 public class CategoryControllerTestsHappyPath(CustomWebApplicationFactory factory) :
@@ -73,8 +73,9 @@ public class CategoryControllerTestsHappyPath(CustomWebApplicationFactory factor
             .Categories
             .FindAsync([id], TestContext.Current.CancellationToken);
 
-        return _mapper
-            .Map<CategoryDto>(expected);
+        return expected is null
+            ? null
+            : _mapper.Map<CategoryDto>(expected);
     }
 
     private async Task<T?> GetActualAsync<T>(string endpoint)

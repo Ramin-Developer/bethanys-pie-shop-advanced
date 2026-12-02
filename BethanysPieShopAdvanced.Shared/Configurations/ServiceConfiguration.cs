@@ -1,17 +1,19 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 
 namespace BethanysPieShop.Shared.Configurations;
 
 public static class ServiceConfiguration
 {
-    public static void AddServices(this WebApplicationBuilder builder)
+    public static void AddServices(
+        this WebApplicationBuilder builder,
+        params System.Reflection.Assembly[] mappingAssemblies)
     {
         AddControllerSettings(builder);
         AddDbContext(builder);
         AddRepositories(builder);
         AddBusinessServices(builder);
-        AddAutoMapper(builder);
+        AddMapster(builder, mappingAssemblies);
 
         builder.Services.AddHealthChecks();
     }
@@ -70,15 +72,18 @@ public static class ServiceConfiguration
         _ = builder.Services.AddScoped<IOrderService, OrderService>();
     }
 
-    private static void AddAutoMapper(WebApplicationBuilder builder)
+    private static void AddMapster(
+        WebApplicationBuilder builder,
+        params System.Reflection.Assembly[] mappingAssemblies)
     {
-        _ = builder.Services.AddAutoMapper(cfg =>
-        {
-            cfg.AddProfile<CategoryProfileMapping>();
-            cfg.AddProfile<PieProfileMapping>();
-            cfg.AddProfile<OrderLineProfileMapping>();
-            cfg.AddProfile<OrderProfileMapping>();
-        });
+        var config = new TypeAdapterConfig();
+        config.Scan(mappingAssemblies
+            .Append(typeof(CategoryProfileMapping).Assembly)
+            .Distinct()
+            .ToArray());
+
+        _ = builder.Services.AddSingleton(config);
+        _ = builder.Services.AddScoped<IMapper, ServiceMapper>();
     }
 
     private const string _connectionStringKey = "DefaultConnection";
