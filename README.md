@@ -16,21 +16,22 @@ The solution follows a layered architecture with clear separation of concerns:
 | `BethanysPieShopAdvanced.WebApi` | REST API exposing pie/category resources |
 | `BethanysPieShopAdvanced.BusinessLogic` | Service layer: validation, orchestration, DTO mapping |
 | `BethanysPieShopAdvanced.DataAccess` | EF Core `DbContext`, repositories, entity configurations, migrations |
-| `BethanysPieShopAdvanced.Shared` | Shared DTOs and mapping profiles |
-| `BethanysPieShopAdvanced.Common` | Cross-cutting types (custom exceptions, helpers) |
+| `BethanysPieShopAdvanced.Shared` | Shared service configuration, mapping profiles, middleware, and initialization |
+| `BethanysPieShopAdvanced.Common` | Shared DTOs, entities, exceptions, and helpers |
 | `BethanysPieShop.AppHost` | .NET Aspire orchestration host (dashboard + service coordination) |
-| `BethanysPieShopAdvanced.IntegrationTests` | xUnit integration tests with `WebApplicationFactory` |
+| `BethanysPieShopAdvanced.UnitTests` | xUnit service-layer unit tests |
+| `BethanysPieShopAdvanced.IntegrationTests` | xUnit API integration tests with `WebApplicationFactory` |
 
-Flow: **UI / API → BusinessLogic (services) → DataAccess (repositories) → SQL Server (EF Core)**, with DTOs mapped via AutoMapper and errors surfaced through strongly-typed custom exceptions.
+Flow: **UI / API → BusinessLogic (services) → DataAccess (repositories) → SQL Server (EF Core)**, with DTOs mapped via Mapster and errors surfaced through strongly-typed custom exceptions.
 
 ## Tech Stack
 
 - **.NET 10**, C# (primary constructors, file-scoped namespaces, nullable reference types)
-- **ASP.NET Core MVC** (Admin) and **Minimal/Controller Web API**
+- **ASP.NET Core MVC** (Admin) and a controller-based Web API
 - **Entity Framework Core 10** (SQL Server)
-- **AutoMapper** for entity ↔ DTO mapping
-- **.NET Aspire** for local orchestration and the developer dashboard
-**AwesomeAssertions** for integration tests
+- **Mapster** for entity ↔ DTO mapping
+- **Aspire 17** for local orchestration and the developer dashboard
+- **xUnit**, **NSubstitute**, and **AwesomeAssertions** for testing
 - **Central Package Management** (`Directory.Packages.props`)
 
 ## Getting Started
@@ -44,7 +45,13 @@ Flow: **UI / API → BusinessLogic (services) → DataAccess (repositories) → 
 
 ### Database setup
 
-The connection string is configured in `BethanysPieShop.AppHost/appsettings.Development.json` (and the individual web projects). Apply the EF Core migrations:
+Provide a SQL Server connection string as `ConnectionStrings:DefaultConnection` in local configuration or user secrets. For the AppHost, an environment variable also works and is passed to both applications:
+
+```powershell
+$env:ConnectionStrings__DefaultConnection = '<your SQL Server connection string>'
+```
+
+For standalone runs and EF tooling, configure the connection string for the relevant startup project. Apply EF Core migrations using a compatible `dotnet-ef` tool:
 
 ```powershell
 dotnet ef database update --project BethanysPieShopAdvanced.DataAccess --startup-project BethanysPieShopAdvanced.Admin
@@ -69,9 +76,13 @@ dotnet run --project BethanysPieShopAdvanced.WebApi
 
 ## Tests
 
+The solution uses Microsoft.Testing.Platform as configured in `global.json`:
+
 ```powershell
-dotnet test
+dotnet test --solution BethanysPieShopAdvanced.App.slnx
 ```
+
+See the [testing roadmap](docs/TESTING-ROADMAP.md) for the latest test and coverage snapshot, coverage collection instructions, and remaining work. Follow-up tasks are tracked in the [GitHub issue backlog](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues).
 
 ## My Contributions
 
@@ -79,8 +90,8 @@ Additions and modernizations I made on top of the original course material:
 
 - Upgraded the entire solution to **.NET 10**.
 - Added a **Web API** project (`BethanysPieShopAdvanced.WebApi`).
-- Added a **.NET Aspire AppHost** for orchestration and observability, including correct DCP/Dashboard SDK wiring and launch profiles.
-(AutoMapper) to its last free version; replaced FluentAssertions with the Apache-2.0 fork AwesomeAssertions.
+- Added an **Aspire AppHost** for orchestration and observability, with local launch profiles.
+- Replaced AutoMapper with Mapster and FluentAssertions with AwesomeAssertions.
 - Built an **integration test suite** (happy-path and sad-path) with a custom `WebApplicationFactory` and database fixtures.
 - Applied **custom generic exceptions** and consistent service-layer validation.
 
