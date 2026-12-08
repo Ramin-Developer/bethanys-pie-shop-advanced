@@ -43,6 +43,12 @@ The 2026-12-02 NuGet review found no known direct or transitive vulnerabilities 
 
 The remaining direct updates reported were `Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore`, `Microsoft.AspNetCore.Mvc.Testing`, and the `Microsoft.EntityFrameworkCore` family (`Design`, `InMemory`, `SqlServer`, and `Tools` included): their latest 11.0.0 releases are deferred because the solution targets .NET 10; the compatible-version checks selected 10.0.15 for the core, diagnostics, and testing packages. Reassess the family together when considering a framework upgrade.
 
+**Deferred follow-up: evaluate a coordinated .NET 11 upgrade in the near future.** .NET 10 LTS and .NET 11 STS are both supported until November 14, 2028 ([Microsoft support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)), so there is no immediate support deadline requiring migration. Before proceeding:
+
+- [ ] Review .NET 11, ASP.NET Core, and EF Core breaking changes and verify dependency, SDK, Aspire, and deployment compatibility.
+- [ ] Update target frameworks and the EF Core and ASP.NET Core package family together; reassess other dependencies and compatibility rather than forcing transitive versions.
+- [ ] Update CI, developer prerequisites, and documentation as needed; build the solution and run unit and integration tests, including database and application startup checks.
+
 Other newer versions are transitive rather than direct updates: SQL client and Azure/Identity dependencies, Aspire's gRPC/OpenTelemetry/Kubernetes dependencies, test-platform dependencies, Roslyn/build dependencies, and `Microsoft.OpenApi`. No current advisory calls for overriding them individually; forcing a direct version could change parent package compatibility. Reassess them with their parent packages or when a relevant advisory arises. Entries in `Directory.Packages.props` without a project reference are central version declarations, not installed direct packages. Swashbuckle compatibility was addressed separately in [#47](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/47).
 
 ## Getting Started
