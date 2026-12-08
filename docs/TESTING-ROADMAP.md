@@ -40,6 +40,14 @@ what has been implemented and what remains.
 
 ## Planned / TODO
 
+### Next session
+
+- [ ] **Coverage review** — collect fresh unit and integration coverage using the existing CI procedure; identify meaningful uncovered behaviors and prioritize tests without treating percentages alone as the goal.
+- [ ] **Readability and refactoring review** — identify and prioritize maintainability improvements, preserve existing behavior, and add or strengthen regression tests where needed before refactoring.
+- [ ] **Performance review** — establish a representative baseline, identify measured hotspots, and compare any proposed optimizations against that baseline while verifying correctness.
+
+### Completed
+
 - [x] **Async-queryable service tests** ([#44](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/44)) — completed with a deterministic async-queryable provider and pie/category branch coverage.
 - [x] **Repository tests** ([#45](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/45)) — completed for pie sorting, paging, search, update, delete, missing records, and deterministic concurrency-exception handling.
 - [x] **Real SQL Server Aspire smoke test** ([#46](https://github.com/Ramin-Developer/bethanys-pie-shop-advanced/issues/46)) — manually verified migrations, seeded data, and isolated connection-string propagation to both apps under the HTTP and HTTPS AppHost profiles. Reproduction steps are in the [README](../README.md#real-sql-server-verification); this is not automated SQL test coverage.
